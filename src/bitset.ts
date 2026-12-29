@@ -371,7 +371,8 @@ export class BitSet {
     }
     // if (w0.length < w1.length) [w0, w1] = [w1, w0];
     for (let i = 0; i < w1.length; i++) {
-      if (w0[i] !== w1[i]) return false;
+      // The same bits can be stored as a signed or an unsigned number
+      if ((w0[i] | 0) !== (w1[i] | 0)) return false;
     }
     for (let i = w1.length; i < w0.length; i++) {
       if (w0[i] !== 0) return false;

@@ -329,6 +329,27 @@ describe("BitSet", () => {
     expect(a.equals(b)).toEqual(true);
   });
 
+  test("BitSet.equals does not depend on how the bits were set", () => {
+    // 'setRange' stores a full word as 4294967295, 'fromIndices' as -1
+    const a = new BitSet().setRange(0, 95);
+    const b = BitSet.fromIndices(range(0, 95));
+    expect(a.equals(b)).toEqual(true);
+    expect(b.equals(a)).toEqual(true);
+
+    a.flip(50);
+    expect(a.equals(b)).toEqual(false);
+    expect(b.equals(a)).toEqual(false);
+
+    // A bit string stores bit 31 as 2147483648, 'fromIndices' as -2147483648
+    const bitString = "1" + "0".repeat(31);
+    const c = new BitSet(bitString);
+    const d = BitSet.fromIndices([31]);
+    expect(c.equals(d)).toEqual(true);
+    expect(d.equals(c)).toEqual(true);
+    expect(d.equals(bitString)).toEqual(true);
+    expect(c.equals(BitSet.fromIndices([30]))).toEqual(false);
+  });
+
   test("BitSet.intersects", () => {
     expect(
       BitSet.fromIndices([1, 2, 3]).intersects(BitSet.fromIndices([3, 4, 5]))
